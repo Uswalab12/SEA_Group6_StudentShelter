@@ -107,7 +107,8 @@ function renderFeaturedHostels() {
 
   // Determine base path for GitHub Pages vs Localhost
   const isGitHubPages = window.location.hostname.includes("github.io");
-  const repoName = "/SEA_Group6_ShelterHome";
+  const pathSegment = window.location.pathname.split("/")[1];
+  const repoName = isGitHubPages ? (pathSegment ? `/${pathSegment}` : "/SEA_Group6_ShelterHome") : "";
   const basePath = isGitHubPages ? repoName : "";
   
   const isInsidePages = window.location.pathname.includes("/pages/");
@@ -146,7 +147,8 @@ function renderFeaturedHostels() {
 async function loadLayout() {
   // 1. Check for GitHub Pages vs Localhost
   const isGitHubPages = window.location.hostname.includes("github.io");
-  const repoName = "/SEA_Group6_ShelterHome";
+  const pathSegment = window.location.pathname.split("/")[1];
+  const repoName = isGitHubPages ? (pathSegment ? `/${pathSegment}` : "/SEA_Group6_ShelterHome") : "";
   const basePath = isGitHubPages ? repoName : "";
 
   // 2. Check if we are inside the 'pages' folder
