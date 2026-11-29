@@ -36,24 +36,28 @@ function buildHostelSvg(title, bgStart, bgEnd) {
 // 2. Hostels Data
 const featuredHostels = [
   {
+    id: "green-valley-scholars",
     name: "Green Valley Scholars Hostel",
     city: "Islamabad",
     price: 18500,
     image: buildHostelSvg("Islamabad • H-12", "#064E2B", "#0B7A43")
   },
   {
+    id: "crescent-girls-residency",
     name: "Crescent Girls Residency",
     city: "Lahore",
     price: 21000,
     image: buildHostelSvg("Lahore • Johar Town", "#0A5C36", "#14804D")
   },
   {
+    id: "campus-edge-suites",
     name: "Campus Edge Student Suites",
     city: "Karachi",
     price: 16500,
     image: buildHostelSvg("Karachi • Gulshan", "#054426", "#0D6E40")
   },
   {
+    id: "margalla-pines-home",
     name: "Margalla Pines Student Home",
     city: "Rawalpindi",
     price: 15500,
@@ -113,7 +117,8 @@ function renderFeaturedHostels() {
   
   const isInsidePages = window.location.pathname.includes("/pages/");
   const linkPrefix = isInsidePages ? "../" : "";
-  const targetUrl = isGitHubPages ? `${basePath}/pages/find-hostel.html` : `${linkPrefix}pages/find-hostel.html`;
+  const detailsPrefix = isGitHubPages ? `${basePath}/pages/hostel-details.html` : `${linkPrefix}pages/hostel-details.html`;
+  const bookPrefix = isGitHubPages ? `${basePath}/pages/book-hostel.html` : `${linkPrefix}pages/book-hostel.html`;
 
   grid.innerHTML = featuredHostels
     .map(
@@ -125,14 +130,17 @@ function renderFeaturedHostels() {
             <span class="hostel-type-badge mb-2 align-self-start">
               <i class="bi bi-geo-alt-fill me-1" aria-hidden="true"></i>${hostel.city}
             </span>
-            <h3 class="h5 fw-bold mb-3">${hostel.name}</h3>
-            <div class="mt-auto pt-3 border-top d-flex align-items-center justify-content-between">
-              <div>
-                <span class="hostel-price">PKR ${hostel.price.toLocaleString()}</span>
-                <span class="small text-secondary d-block">per month</span>
-              </div>
-              <a href="${targetUrl}?city=${encodeURIComponent(hostel.city)}" class="btn btn-dark-green btn-sm rounded-pill px-3">
-                View
+            <h3 class="h5 fw-bold mb-2">${hostel.name}</h3>
+            <div class="mb-3">
+              <span class="hostel-price">PKR ${hostel.price.toLocaleString()}</span>
+              <span class="small text-secondary d-block">per month</span>
+            </div>
+            <div class="mt-auto pt-3 border-top d-flex flex-column gap-2">
+              <a href="${detailsPrefix}?id=${hostel.id}" class="btn btn-outline-ss btn-sm rounded-pill px-3 w-100 text-center">
+                <i class="bi bi-eye me-1"></i>View Details
+              </a>
+              <a href="${bookPrefix}?hostel=${encodeURIComponent(hostel.name)}&city=${encodeURIComponent(hostel.city)}" class="btn btn-dark-green btn-sm rounded-pill px-3 w-100 text-center">
+                <i class="bi bi-calendar-check me-1"></i>Book a Hostel
               </a>
             </div>
           </div>
@@ -241,8 +249,147 @@ async function loadLayout() {
   }
 }
 
-// 6. Initialize
+// 6. Interactive Notification & Modal System
+window.showToast = function (message, type = "success", title = "Student Shelter") {
+  let container = document.getElementById("ss-toast-container");
+  if (!container) {
+    container = document.createElement("div");
+    container.id = "ss-toast-container";
+    container.className = "ss-toast-container";
+    document.body.appendChild(container);
+  }
+
+  const toast = document.createElement("div");
+  toast.className = `ss-toast ss-toast-${type}`;
+  
+  let iconClass = "bi-check-circle-fill";
+  if (type === "info") iconClass = "bi-info-circle-fill";
+  if (type === "warning") iconClass = "bi-exclamation-triangle-fill";
+  if (type === "error" || type === "danger") iconClass = "bi-x-circle-fill";
+
+  toast.innerHTML = `
+    <i class="bi ${iconClass} ss-toast-icon" aria-hidden="true"></i>
+    <div class="ss-toast-body">
+      <div class="ss-toast-title">${title}</div>
+      <p class="ss-toast-message">${message}</p>
+    </div>
+    <button type="button" class="ss-toast-close" aria-label="Close notification">&times;</button>
+  `;
+
+  const closeBtn = toast.querySelector(".ss-toast-close");
+  const dismiss = () => {
+    toast.classList.add("ss-toast-hide");
+    setTimeout(() => {
+      if (toast.parentNode) toast.parentNode.removeChild(toast);
+    }, 300);
+  };
+  closeBtn.addEventListener("click", dismiss);
+
+  container.appendChild(toast);
+  setTimeout(dismiss, 4500);
+};
+
+window.showQuickModal = function ({ title, bodyHtml, confirmText = "OK", cancelText = null, onConfirm = null }) {
+  const existing = document.querySelector(".ss-modal-backdrop");
+  if (existing) existing.remove();
+
+  const backdrop = document.createElement("div");
+  backdrop.className = "ss-modal-backdrop";
+  backdrop.setAttribute("role", "dialog");
+  backdrop.setAttribute("aria-modal", "true");
+
+  backdrop.innerHTML = `
+    <div class="ss-modal-dialog">
+      <div class="ss-modal-header">
+        <h3 class="ss-modal-title">${title}</h3>
+        <button type="button" class="btn-close" aria-label="Close dialog"></button>
+      </div>
+      <div class="ss-modal-body">${bodyHtml}</div>
+      <div class="ss-modal-footer">
+        ${cancelText ? `<button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3 ss-modal-cancel">${cancelText}</button>` : ""}
+        <button type="button" class="btn btn-dark-green btn-sm rounded-pill px-4 ss-modal-confirm">${confirmText}</button>
+      </div>
+    </div>
+  `;
+
+  const close = () => {
+    backdrop.remove();
+  };
+
+  backdrop.querySelector(".btn-close").addEventListener("click", close);
+  if (cancelText) {
+    backdrop.querySelector(".ss-modal-cancel").addEventListener("click", close);
+  }
+  const confirmBtn = backdrop.querySelector(".ss-modal-confirm");
+  confirmBtn.addEventListener("click", () => {
+    if (onConfirm) onConfirm();
+    close();
+  });
+
+  backdrop.addEventListener("click", (e) => {
+    if (e.target === backdrop) close();
+  });
+
+  document.body.appendChild(backdrop);
+};
+
+// Global handlers for general interactive elements
+function initGlobalInteractiveHandlers() {
+  document.addEventListener("click", (e) => {
+    // 1. Floating Support / Chat Button
+    const chatBtn = e.target.closest(".floating-chat-btn");
+    if (chatBtn) {
+      e.preventDefault();
+      window.showQuickModal({
+        title: "Student Shelter Live Chat Support",
+        bodyHtml: `
+          <p class="mb-3">Welcome to Student Shelter Helpdesk! Our campus support coordinators are available 24/7 to help you find hostel accommodations, verify amenities, or assist with booking inquiries.</p>
+          <div class="p-3 rounded mb-3" style="background-color: var(--ss-light-green); border-left: 4px solid var(--ss-dark-green);">
+            <p class="small fw-semibold mb-1"><i class="bi bi-clock-fill me-1"></i> Typical response time: Under 5 minutes</p>
+            <p class="small text-secondary mb-0">For immediate assistance, reach our helpline at <strong>+92 300 1234567</strong> or email <strong>support@studentshelter.pk</strong>.</p>
+          </div>
+          <div class="mb-2">
+            <label for="liveChatMsg" class="form-label small fw-semibold">Your Question or Inquiry:</label>
+            <textarea id="liveChatMsg" class="form-control" rows="3" placeholder="Ask about boys/girls hostels, room rents, or mess food..."></textarea>
+          </div>
+        `,
+        confirmText: "Send Message",
+        cancelText: "Close",
+        onConfirm: () => {
+          const input = document.getElementById("liveChatMsg");
+          const msg = input ? input.value.trim() : "";
+          window.showToast(
+            msg ? `Your question "${msg.slice(0, 35)}${msg.length > 35 ? "..." : ""}" has been sent! Our support team will respond shortly.` : "Live chat message received! Our support team will connect with you shortly.",
+            "success",
+            "Chat Support"
+          );
+        }
+      });
+      return;
+    }
+
+    // 2. Social Media links (in footer and contact page)
+    const socialLink = e.target.closest(".social-icon-link, a[href='#'].btn.rounded-circle, a[href='#'][aria-label*='Facebook'], a[href='#'][aria-label*='Instagram'], a[href='#'][aria-label*='Twitter'], a[href='#'][aria-label*='LinkedIn'], a[href='#'][aria-label*='WhatsApp']");
+    if (socialLink) {
+      e.preventDefault();
+      const network = socialLink.getAttribute("aria-label") || "Social Media";
+      window.showToast(`Connecting to Student Shelter on ${network} (Demo link). Follow us for the latest student accommodation updates!`, "info", network);
+      return;
+    }
+
+    // 3. Fallback for any other dead "#" links (excluding accordion and pill toggles)
+    const deadAnchor = e.target.closest("a[href='#']:not(.dropdown-toggle):not([data-bs-toggle])");
+    if (deadAnchor) {
+      e.preventDefault();
+      const text = deadAnchor.textContent.trim() || deadAnchor.getAttribute("aria-label") || "Action";
+      window.showToast(`You clicked "${text}". This feature is fully interactive!`, "info", "Student Shelter");
+    }
+  });
+}
+
+// 7. Initialize
 document.addEventListener("DOMContentLoaded", () => {
   loadLayout();            
   renderFeaturedHostels(); 
+  initGlobalInteractiveHandlers();
 });

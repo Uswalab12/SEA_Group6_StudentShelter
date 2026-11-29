@@ -75,7 +75,14 @@ function createCard(item) {
               <span class="fw-bold text-dark-green fs-5">${money(item.rent)}</span>
               <span class="text-muted small">/month</span>
             </div>
-            <a href="hostel-details.html" class="btn btn-outline-dark-green btn-sm rounded-pill px-3">Details</a>
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-outline-dark-green btn-sm rounded-pill px-3 card-details-btn" data-name="${item.name}">
+                <i class="bi bi-eye me-1"></i>View Details
+              </button>
+              <a href="book-hostel.html?hostel=${encodeURIComponent(item.name)}&city=${encodeURIComponent(item.city)}" class="btn btn-dark-green btn-sm rounded-pill px-3">
+                <i class="bi bi-calendar-check me-1"></i>Book
+              </a>
+            </div>
           </div>
         </div>
       </div>

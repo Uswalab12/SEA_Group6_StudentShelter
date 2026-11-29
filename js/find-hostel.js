@@ -30,6 +30,7 @@ function createHostelCardImage(cityLabel, startColor, endColor) {
 
 const hostels = [
   {
+    id: "green-valley-scholars",
     name: "Green Valley Scholars Hostel",
     city: "Islamabad",
     price: 18500,
@@ -37,6 +38,7 @@ const hostels = [
     image: createHostelCardImage("Islamabad • H-12", "#064E2B", "#0B7A43")
   },
   {
+    id: "capital-pearl-girls",
     name: "Capital Pearl Girls Hostel",
     city: "Islamabad",
     price: 20000,
@@ -44,6 +46,7 @@ const hostels = [
     image: createHostelCardImage("Islamabad • G-10", "#0A5C36", "#14804D")
   },
   {
+    id: "crescent-girls-residency",
     name: "Crescent Girls Residency",
     city: "Lahore",
     price: 21000,
@@ -51,6 +54,7 @@ const hostels = [
     image: createHostelCardImage("Lahore • Johar Town", "#054426", "#0D6E40")
   },
   {
+    id: "model-town-study",
     name: "Model Town Study Residency",
     city: "Lahore",
     price: 19500,
@@ -58,6 +62,7 @@ const hostels = [
     image: createHostelCardImage("Lahore • Model Town", "#075E34", "#15803D")
   },
   {
+    id: "campus-edge-suites",
     name: "Campus Edge Student Suites",
     city: "Karachi",
     price: 16500,
@@ -65,6 +70,7 @@ const hostels = [
     image: createHostelCardImage("Karachi • Gulshan", "#064E2B", "#166534")
   },
   {
+    id: "clifton-horizon-lodge",
     name: "Clifton Horizon Girls Lodge",
     city: "Karachi",
     price: 23500,
@@ -72,6 +78,7 @@ const hostels = [
     image: createHostelCardImage("Karachi • Clifton", "#08532F", "#15803D")
   },
   {
+    id: "margalla-pines-home",
     name: "Margalla Pines Student Home",
     city: "Rawalpindi",
     price: 15500,
@@ -79,6 +86,7 @@ const hostels = [
     image: createHostelCardImage("Rawalpindi • Scheme III", "#064E2B", "#0E7442")
   },
   {
+    id: "khyber-scholars-residence",
     name: "Khyber Scholars Residence",
     city: "Peshawar",
     price: 14000,
@@ -211,14 +219,22 @@ function renderHostels() {
               </span>
             </div>
             <h2 class="h5 fw-bold mb-3">${hostel.name}</h2>
-            <div class="mt-auto pt-3 border-top d-flex align-items-center justify-content-between">
-              <div>
-                <span class="hostel-price">PKR ${hostel.price.toLocaleString()}</span>
-                <span class="small text-secondary d-block">per month</span>
+            <div class="mt-auto pt-3 border-top">
+              <div class="d-flex align-items-center justify-content-between mb-3">
+                <div>
+                  <span class="hostel-price">PKR ${hostel.price.toLocaleString()}</span>
+                  <span class="small text-secondary d-block">per month</span>
+                </div>
+                <span class="badge bg-light text-dark border"><i class="bi bi-shield-check text-success me-1"></i>Verified</span>
               </div>
-              <button type="button" class="btn btn-dark-green btn-sm rounded-pill px-3">
-                Book Visit
-              </button>
+              <div class="d-flex gap-2">
+                <a href="hostel-details.html?id=${hostel.id || 'green-valley-scholars'}" class="btn btn-outline-ss btn-sm rounded-pill px-3 flex-fill text-center">
+                  <i class="bi bi-eye me-1"></i>View Details
+                </a>
+                <button type="button" class="btn btn-dark-green btn-sm rounded-pill px-3 flex-fill text-center book-visit-btn" data-hostel="${hostel.name}" data-city="${hostel.city}" data-price="${hostel.price}">
+                  <i class="bi bi-calendar-check me-1"></i>Book Visit
+                </button>
+              </div>
             </div>
           </div>
         </article>
@@ -237,5 +253,60 @@ document.addEventListener("DOMContentLoaded", () => {
   cityFilter?.addEventListener("change", () => {
     activeTypeFilter = "";
     renderHostels();
+  });
+
+  // Handle Book Visit click
+  resultsGrid?.addEventListener("click", (e) => {
+    const visitBtn = e.target.closest(".book-visit-btn");
+    if (visitBtn) {
+      const hostelName = visitBtn.dataset.hostel;
+      const city = visitBtn.dataset.city;
+      const price = visitBtn.dataset.price;
+      if (typeof window.showQuickModal === "function") {
+        window.showQuickModal({
+          title: `Book a Campus Visit — ${hostelName}`,
+          bodyHtml: `
+            <p class="mb-3">Schedule a free in-person tour to inspect rooms, facilities, and study lounges at <strong>${hostelName}</strong> (${city}).</p>
+            <div class="p-3 rounded mb-3" style="background-color: var(--ss-light-green); border-left: 4px solid var(--ss-dark-green);">
+              <div class="d-flex justify-content-between mb-1">
+                <span class="small fw-semibold">Monthly Rent:</span>
+                <span class="small fw-bold text-dark-green">PKR ${Number(price).toLocaleString()}/month</span>
+              </div>
+              <div class="d-flex justify-content-between">
+                <span class="small fw-semibold">Tour Timings:</span>
+                <span class="small text-secondary">Monday – Saturday (10:00 AM – 6:00 PM)</span>
+              </div>
+            </div>
+            <div class="row g-2 mb-2">
+              <div class="col-6">
+                <label for="visitStudentName" class="form-label small fw-semibold">Your Name:</label>
+                <input type="text" id="visitStudentName" class="form-control form-control-sm" placeholder="e.g. Ali Raza" />
+              </div>
+              <div class="col-6">
+                <label for="visitStudentPhone" class="form-label small fw-semibold">Contact Phone:</label>
+                <input type="tel" id="visitStudentPhone" class="form-control form-control-sm" placeholder="03001234567" />
+              </div>
+            </div>
+          `,
+          confirmText: "Submit Visit Request",
+          cancelText: "Cancel",
+          onConfirm: () => {
+            const nameInput = document.getElementById("visitStudentName");
+            const name = nameInput ? nameInput.value.trim() : "";
+            if (typeof window.showToast === "function") {
+              window.showToast(
+                name
+                  ? `Thank you ${name}! Your visit request for ${hostelName} has been received. Our warden will contact you shortly.`
+                  : `Your visit request for ${hostelName} has been received! Our warden will contact you shortly.`,
+                "success",
+                "Visit Scheduled"
+              );
+            }
+          }
+        });
+      } else {
+        alert(`Your visit request for ${hostelName} has been received!`);
+      }
+    }
   });
 });

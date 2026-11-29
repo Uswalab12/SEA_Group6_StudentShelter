@@ -126,7 +126,15 @@
                 <h4 class="alert-heading fw-bold"><i class="bi bi-check-circle-fill me-2"></i>Booking Request Submitted!</h4>
                 <p>Thank you! Our team has received your booking request and will contact you shortly on your provided number.</p>
                 <hr>
-                <div id="confirmation-summary" class="mb-0"></div>
+                <div id="confirmation-summary" class="mb-3"></div>
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                  <button type="button" id="new-booking-btn" class="btn btn-dark-green btn-sm rounded-pill px-4">
+                    <i class="bi bi-plus-circle me-1"></i>New Booking Request
+                  </button>
+                  <a href="find-hostel.html" class="btn btn-outline-dark-green btn-sm rounded-pill px-4">
+                    <i class="bi bi-houses me-1"></i>Explore Other Hostels
+                  </a>
+                </div>
               </div>
 
             </div>
@@ -144,5 +152,7 @@
   
   <!-- Main JS -->
   <script src="../js/main.js"></script>
+  <!-- Booking Form Logic -->
+  <script src="../js/booking.js"></script>
 </body>
 </html>

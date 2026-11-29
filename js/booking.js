@@ -168,17 +168,50 @@ document.addEventListener("DOMContentLoaded", () => {
 
   /* ---------------- Populate Form Controls ---------------- */
   function populateHostelDropdown() {
+    if (!hostelSelect) return;
+    hostelSelect.innerHTML = '<option value="">-- Select a hostel --</option>';
     hostels.forEach((hostel) => {
       const option = document.createElement("option");
       option.value = hostel.id;
       option.textContent = `${hostel.name} (${hostel.city}) — ${formatRentPKR(hostel.rent)}`;
       hostelSelect.appendChild(option);
     });
+
+    // Pre-select hostel from URL parameters if provided
+    const params = new URLSearchParams(window.location.search);
+    const hostelParam = params.get("hostel") || params.get("id");
+    const cityParam = params.get("city");
+
+    if (hostelParam) {
+      const normalizedParam = hostelParam.toLowerCase().replace(/[^a-z0-9]/g, "");
+      const matched = hostels.find(
+        (h) =>
+          h.id === hostelParam ||
+          h.name.toLowerCase().includes(hostelParam.toLowerCase()) ||
+          h.name.toLowerCase().replace(/[^a-z0-9]/g, "") === normalizedParam
+      );
+      if (matched) {
+        hostelSelect.value = matched.id;
+        if (typeof window.showToast === "function") {
+          window.showToast(`Pre-selected: ${matched.name} (${matched.city})`, "info", "Hostel Booking");
+        }
+      }
+    } else if (cityParam) {
+      const matchedCity = hostels.find((h) => h.city.toLowerCase() === cityParam.toLowerCase());
+      if (matchedCity) {
+        hostelSelect.value = matchedCity.id;
+        if (typeof window.showToast === "function") {
+          window.showToast(`Showing hostels in ${matchedCity.city}`, "info", "City Selected");
+        }
+      }
+    }
   }
 
   function configureDatePicker() {
     // Disallow past dates in the native date picker while keeping State 1 empty
-    checkinDateInput.min = getTodayISO();
+    if (checkinDateInput) {
+      checkinDateInput.min = getTodayISO();
+    }
   }
 
   /* ---------------- Validation Helpers ---------------- */
@@ -186,9 +219,11 @@ document.addEventListener("DOMContentLoaded", () => {
     if (errorEl) {
       errorEl.textContent = message;
       errorEl.hidden = false;
+      errorEl.classList.remove("d-none");
     }
     if (inputEl) {
       inputEl.setAttribute("aria-invalid", "true");
+      inputEl.classList.add("is-invalid");
     }
   }
 
@@ -196,14 +231,19 @@ document.addEventListener("DOMContentLoaded", () => {
     if (errorEl) {
       errorEl.textContent = "";
       errorEl.hidden = true;
+      errorEl.classList.add("d-none");
     }
     if (inputEl) {
       inputEl.removeAttribute("aria-invalid");
+      inputEl.classList.remove("is-invalid");
     }
   }
 
   function clearAllErrors() {
-    errorSummary.hidden = true;
+    if (errorSummary) {
+      errorSummary.hidden = true;
+      errorSummary.classList.add("d-none");
+    }
     clearFieldError(studentNameInput, errorStudentName);
     clearFieldError(hostelSelect, errorHostel);
     clearFieldError(contactNumberInput, errorContactNumber);
@@ -335,7 +375,17 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     bookingForm.hidden = true;
+    bookingForm.classList.add("d-none");
     confirmationBox.hidden = false;
+    confirmationBox.classList.remove("d-none");
+
+    if (typeof window.showToast === "function") {
+      window.showToast(
+        "Your booking request has been received! Our admissions warden will contact you shortly.",
+        "success",
+        "Booking Request Received"
+      );
+    }
   }
 
   function resetToEmptyForm() {
@@ -343,7 +393,13 @@ document.addEventListener("DOMContentLoaded", () => {
     clearAllErrors();
     configureDatePicker();
     bookingForm.hidden = false;
+    bookingForm.classList.remove("d-none");
     confirmationBox.hidden = true;
+    confirmationBox.classList.add("d-none");
+
+    if (typeof window.showToast === "function") {
+      window.showToast("Form cleared. You can now submit another booking request.", "info", "New Booking");
+    }
   }
 
   /* ---------------- Event Listeners ---------------- */

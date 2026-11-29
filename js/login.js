@@ -72,16 +72,53 @@ document.addEventListener("DOMContentLoaded", () => {
 
       // If valid, show success (For demo purposes)
       if (isValid) {
-        alert("Login Successful! Welcome back to Student Shelter.");
+        if (typeof window.showToast === "function") {
+          window.showToast(`Login Successful! Welcome back, ${emailValue.split("@")[0]}.`, "success", "Welcome Back");
+        } else {
+          alert("Login Successful! Welcome back to Student Shelter.");
+        }
         loginForm.reset();
-        // Yahan aap user ko dashboard par redirect kar sakte hain
-        // window.location.href = "../index.html";
       }
     });
 
     // Clear errors on typing
     loginEmail.addEventListener("input", () => clearError(loginEmail));
     loginPassword.addEventListener("input", () => clearError(loginPassword));
+  }
+
+  // --- FORGOT PASSWORD LINK ---
+  const forgotPassLink = document.getElementById("forgot-password-link");
+  if (forgotPassLink) {
+    forgotPassLink.addEventListener("click", (e) => {
+      e.preventDefault();
+      const currentEmail = (loginEmail?.value || "").trim();
+      if (typeof window.showQuickModal === "function") {
+        window.showQuickModal({
+          title: "Reset Your Password",
+          bodyHtml: `
+            <p class="mb-3">Enter your registered student email address and we will send you a secure link to reset your password.</p>
+            <div class="mb-3">
+              <label for="resetEmailInput" class="form-label fw-semibold small">Student Email Address</label>
+              <input type="email" id="resetEmailInput" class="form-control" placeholder="student@university.edu.pk" value="${currentEmail}">
+            </div>
+          `,
+          confirmText: "Send Reset Link",
+          cancelText: "Cancel",
+          onConfirm: () => {
+            const resetEmail = document.getElementById("resetEmailInput")?.value || currentEmail;
+            if (typeof window.showToast === "function") {
+              window.showToast(
+                resetEmail ? `Password reset instructions sent to ${resetEmail}. Please check your inbox.` : "Password reset instructions sent. Please check your inbox.",
+                "success",
+                "Password Reset"
+              );
+            }
+          }
+        });
+      } else {
+        alert("Password reset instructions have been sent to your email.");
+      }
+    });
   }
 
   // --- SIGNUP FORM ---
@@ -91,7 +128,8 @@ document.addEventListener("DOMContentLoaded", () => {
       let isValid = true;
 
       // Name Validation
-      if (!signupName.value.trim()) {
+      const fullName = signupName.value.trim();
+      if (!fullName) {
         showError(signupName, "Full name is required.");
         isValid = false;
       } else {
@@ -128,7 +166,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
       // If valid, show success
       if (isValid) {
-        alert("Account Created Successfully! Welcome to Student Shelter.");
+        if (typeof window.showToast === "function") {
+          window.showToast(`Account Created Successfully! Welcome to Student Shelter, ${fullName}.`, "success", "Account Created");
+        } else {
+          alert("Account Created Successfully! Welcome to Student Shelter.");
+        }
         signupForm.reset();
       }
     });

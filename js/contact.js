@@ -57,6 +57,7 @@ function initContactForm() {
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     successBox.classList.add('hidden');
+    successBox.classList.add('d-none');
 
     const fullName = nameInput.value.trim();
     const email = emailInput.value.trim();
@@ -126,6 +127,14 @@ function initContactForm() {
 
     // Show light green confirmation message and reset the form
     successBox.classList.remove('hidden');
+    successBox.classList.remove('d-none');
+    if (typeof window.showToast === 'function') {
+      window.showToast(
+        'Your message has been sent successfully! Our campus support team will reply soon.',
+        'success',
+        'Message Sent'
+      );
+    }
     form.reset();
     updateCharacterCounter();
   });

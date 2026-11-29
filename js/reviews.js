@@ -544,6 +544,7 @@ document.addEventListener('DOMContentLoaded', () => {
     reviewForm.addEventListener('submit', (event) => {
       event.preventDefault();
       formSuccessEl.classList.add('hidden');
+      formSuccessEl.classList.add('d-none');
 
       const name = nameInput.value.trim();
       const hostel = hostelSelect.value;
@@ -617,6 +618,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
       // Show green confirmation message
       formSuccessEl.classList.remove('hidden');
+      formSuccessEl.classList.remove('d-none');
+      if (typeof window.showToast === 'function') {
+        window.showToast(`Thank you, ${name}! Your review for ${hostel} has been submitted.`, 'success', 'Review Added');
+      }
     });
   }
 
