@@ -138,5 +138,52 @@ if (resetBtn) {
   });
 }
 
+if (results) {
+  results.addEventListener("click", (e) => {
+    const detailsBtn = e.target.closest(".card-details-btn");
+    if (detailsBtn) {
+      const hostelName = detailsBtn.dataset.name;
+      const hostelItem = items.find((i) => i.name === hostelName);
+      if (!hostelItem) return;
+
+      const featuresList = (hostelItem.features || [])
+        .map((f) => `<span class="badge bg-light text-dark border me-1 mb-1"><i class="bi bi-check-circle-fill text-success me-1"></i>${f}</span>`)
+        .join("");
+
+      if (typeof window.showQuickModal === "function") {
+        window.showQuickModal({
+          title: hostelItem.name,
+          bodyHtml: `
+            <div class="mb-3">
+              <span class="badge bg-success mb-2">${hostelItem.city}</span>
+              ${hostelItem.university ? `<p class="mb-1 text-secondary small"><i class="bi bi-mortarboard-fill me-1 text-dark-green"></i><strong>University:</strong> ${hostelItem.university}</p>` : ""}
+              ${hostelItem.rooms ? `<p class="mb-1 text-secondary small"><i class="bi bi-door-open-fill me-1 text-dark-green"></i><strong>Available Rooms:</strong> ${hostelItem.rooms} rooms</p>` : ""}
+              ${hostelItem.security ? `<p class="mb-1 text-secondary small"><i class="bi bi-shield-check me-1 text-dark-green"></i><strong>Security:</strong> ${hostelItem.security}</p>` : ""}
+              ${hostelItem.furniture ? `<p class="mb-1 text-secondary small"><i class="bi bi-lamp-fill me-1 text-dark-green"></i><strong>Furnishings:</strong> ${hostelItem.furniture}</p>` : ""}
+              ${hostelItem.facilities ? `<p class="mb-1 text-secondary small"><i class="bi bi-house-fill me-1 text-dark-green"></i><strong>Facilities:</strong> ${hostelItem.facilities}</p>` : ""}
+            </div>
+            <div class="p-3 rounded mb-3" style="background-color: var(--ss-light-green); border-left: 4px solid var(--ss-dark-green);">
+              <span class="small fw-semibold text-secondary d-block">Monthly Rent:</span>
+              <span class="h4 fw-bold text-dark-green mb-0">${money(hostelItem.rent)}</span>
+              <span class="small text-secondary"> / month (all basic utilities included)</span>
+            </div>
+            <div class="mb-2">
+              <span class="small fw-semibold d-block mb-1">Key Amenities:</span>
+              ${featuresList}
+            </div>
+          `,
+          confirmText: "Book This Hostel",
+          cancelText: "Close",
+          onConfirm: () => {
+            window.location.href = `book-hostel.html?hostel=${encodeURIComponent(hostelItem.name)}&city=${encodeURIComponent(hostelItem.city)}`;
+          }
+        });
+      } else {
+        alert(`${hostelItem.name} (${hostelItem.city}) - Rent: ${money(hostelItem.rent)}/month`);
+      }
+    }
+  });
+}
+
 // Initial Render
 render();

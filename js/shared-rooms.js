@@ -470,13 +470,21 @@ function createRoomCardHtml(room, isSaved) {
 
           <!-- Card Action Buttons -->
           <div class="mt-auto pt-3 border-top d-flex flex-wrap justify-content-between align-items-center gap-2">
-            <a
-              href="hostel-details.html?id=${encodeURIComponent(room.id)}"
-              class="btn btn-dark-green btn-sm rounded-pill px-3 view-details-link"
-              data-room-id="${room.id}"
-            >
-              View Details <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
-            </a>
+            <div class="d-flex gap-2">
+              <a
+                href="hostel-details.html?id=${encodeURIComponent(room.id)}"
+                class="btn btn-outline-ss btn-sm rounded-pill px-3 view-details-link"
+                data-room-id="${room.id}"
+              >
+                <i class="bi bi-eye me-1" aria-hidden="true"></i>Details
+              </a>
+              <a
+                href="book-hostel.html?hostel=${encodeURIComponent(room.hostelName)}&id=${encodeURIComponent(room.id)}"
+                class="btn btn-dark-green btn-sm rounded-pill px-3"
+              >
+                <i class="bi bi-calendar-check me-1" aria-hidden="true"></i>Book
+              </a>
+            </div>
             <button
               type="button"
               class="${wishlistBtnClass} wishlist-toggle-btn"
@@ -631,13 +639,20 @@ function resetAllFilters() {
 function toggleWishlist(roomId) {
   if (!roomId) return;
 
+  const room = findRoomById(roomId);
   const wishlistIds = readIdsFromStorage(WISHLIST_STORAGE_KEY);
   const existingIndex = wishlistIds.indexOf(roomId);
 
   if (existingIndex === -1) {
     wishlistIds.push(roomId);
+    if (typeof window.showToast === "function") {
+      window.showToast(room ? `Added "${room.hostelName}" to your wishlist.` : "Added to your wishlist.", "success", "Wishlist Updated");
+    }
   } else {
     wishlistIds.splice(existingIndex, 1);
+    if (typeof window.showToast === "function") {
+      window.showToast(room ? `Removed "${room.hostelName}" from your wishlist.` : "Removed from your wishlist.", "info", "Wishlist Updated");
+    }
   }
 
   writeIdsToStorage(WISHLIST_STORAGE_KEY, wishlistIds);
@@ -788,6 +803,9 @@ function renderRecentlyViewed() {
 function clearRecentlyViewed() {
   try {
     localStorage.removeItem(RECENT_STORAGE_KEY);
+    if (typeof window.showToast === "function") {
+      window.showToast("Recently viewed rooms history cleared.", "info", "History Cleared");
+    }
   } catch (error) {
     showStorageNotice("Could not clear browser storage.");
   }

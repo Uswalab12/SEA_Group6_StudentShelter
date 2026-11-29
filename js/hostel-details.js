@@ -546,8 +546,14 @@ function toggleActiveHostelWishlist() {
 
   if (existingIndex === -1) {
     wishlistIds.push(activeHostel.id);
+    if (typeof window.showToast === "function") {
+      window.showToast(`Saved "${activeHostel.hostelName}" to your wishlist.`, "success", "Wishlist Updated");
+    }
   } else {
     wishlistIds.splice(existingIndex, 1);
+    if (typeof window.showToast === "function") {
+      window.showToast(`Removed "${activeHostel.hostelName}" from your wishlist.`, "info", "Wishlist Updated");
+    }
   }
 
   writeIdsToStorage(WISHLIST_STORAGE_KEY, wishlistIds);
@@ -633,6 +639,9 @@ function renderRecentlyViewed() {
 function clearRecentlyViewed() {
   try {
     localStorage.removeItem(RECENT_STORAGE_KEY);
+    if (typeof window.showToast === "function") {
+      window.showToast("Recently viewed history cleared.", "info", "History Cleared");
+    }
   } catch (error) {
     showStorageNotice("Could not clear recently viewed history.");
   }

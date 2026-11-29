@@ -308,6 +308,9 @@ function resetFacilityFilters() {
   if (categorySelect) categorySelect.value = "all";
 
   renderFacilities();
+  if (typeof window.showToast === "function") {
+    window.showToast("Facility filters have been reset.", "info", "Filters Reset");
+  }
 }
 
 // =========================================================
@@ -440,12 +443,18 @@ function renderHostelComparison() {
             ${tagsHtml}
           </div>
 
-          <div class="mt-auto pt-3 border-top">
+          <div class="mt-auto pt-3 border-top d-flex gap-2">
             <a
               href="hostel-details.html?id=${encodeURIComponent(hostel.id)}"
-              class="btn btn-dark-green btn-sm rounded-pill px-3 w-100"
+              class="btn btn-outline-ss btn-sm rounded-pill px-3 flex-fill text-center"
             >
-              View Details <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+              <i class="bi bi-eye me-1" aria-hidden="true"></i>Details
+            </a>
+            <a
+              href="book-hostel.html?hostel=${encodeURIComponent(hostel.hostelName)}&id=${encodeURIComponent(hostel.id)}"
+              class="btn btn-dark-green btn-sm rounded-pill px-3 flex-fill text-center"
+            >
+              <i class="bi bi-calendar-check me-1" aria-hidden="true"></i>Book
             </a>
           </div>
         </article>

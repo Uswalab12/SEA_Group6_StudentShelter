@@ -87,12 +87,19 @@ document.addEventListener("DOMContentLoaded", () => {
               ${areasHTML}
             </div>
 
-            <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+            <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center gap-2">
               <div>
                 <span class="d-block text-muted small">Starting from</span>
                 <span class="fw-bold text-dark-green">${city.startingPrice}</span>
               </div>
-              <a href="book-hostel.html?city=${encodeURIComponent(city.name)}" class="btn btn-outline-dark-green btn-sm rounded-pill px-3">Book Now</a>
+              <div class="d-flex gap-1">
+                <a href="find-hostel.html?city=${encodeURIComponent(city.name)}" class="btn btn-outline-dark-green btn-sm rounded-pill px-3">
+                  <i class="bi bi-eye me-1"></i>View Hostels
+                </a>
+                <a href="book-hostel.html?city=${encodeURIComponent(city.name)}" class="btn btn-dark-green btn-sm rounded-pill px-3">
+                  <i class="bi bi-calendar-check me-1"></i>Book Now
+                </a>
+              </div>
             </div>
           </div>
         </div>
