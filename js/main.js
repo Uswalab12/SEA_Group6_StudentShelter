@@ -106,12 +106,13 @@ function renderFeaturedHostels() {
   if (!grid) return; 
 
   // Determine base path for GitHub Pages vs Localhost
-  const isLocalhost = window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost";
-  const repoName = "/SEA_Group6_StudentShelter"; // Make sure this matches your GitHub repo name exactly
-  const basePath = isLocalhost ? "" : repoName;
+  const isGitHubPages = window.location.hostname.includes("github.io");
+  const repoName = "/SEA_Group6_ShelterHome";
+  const basePath = isGitHubPages ? repoName : "";
   
   const isInsidePages = window.location.pathname.includes("/pages/");
   const linkPrefix = isInsidePages ? "../" : "";
+  const targetUrl = isGitHubPages ? `${basePath}/pages/find-hostel.html` : `${linkPrefix}pages/find-hostel.html`;
 
   grid.innerHTML = featuredHostels
     .map(
@@ -129,7 +130,7 @@ function renderFeaturedHostels() {
                 <span class="hostel-price">PKR ${hostel.price.toLocaleString()}</span>
                 <span class="small text-secondary d-block">per month</span>
               </div>
-              <a href="${basePath}${linkPrefix}pages/find-hostel.html?city=${encodeURIComponent(hostel.city)}" class="btn btn-dark-green btn-sm rounded-pill px-3">
+              <a href="${targetUrl}?city=${encodeURIComponent(hostel.city)}" class="btn btn-dark-green btn-sm rounded-pill px-3">
                 View
               </a>
             </div>
@@ -143,43 +144,55 @@ function renderFeaturedHostels() {
 
 // 5. Load Header and Footer
 async function loadLayout() {
-  // 1. Check for Localhost vs GitHub Pages
-  const isLocalhost = window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost";
-  const repoName = "/SEA_Group6_StudentShelter"; // Ensure this matches your GitHub repository name
-  const basePath = isLocalhost ? "" : repoName;
+  // 1. Check for GitHub Pages vs Localhost
+  const isGitHubPages = window.location.hostname.includes("github.io");
+  const repoName = "/SEA_Group6_ShelterHome";
+  const basePath = isGitHubPages ? repoName : "";
 
   // 2. Check if we are inside the 'pages' folder
   const isInsidePages = window.location.pathname.includes("/pages/");
-  const prefix = isInsidePages ? "../" : "";
+  const fetchBase = isGitHubPages ? `${basePath}/` : (isInsidePages ? "../" : "");
+
+  // Helper to adjust relative paths inside loaded components
+  function adjustComponentPaths(container) {
+    if (!container) return;
+
+    // Adjust image sources and fallbacks
+    container.querySelectorAll("img").forEach(img => {
+      const src = img.getAttribute("src");
+      if (src && !src.startsWith("http") && !src.startsWith("data:")) {
+        let cleanSrc = src.replace(/^(\.\.\/|\.\/)+/, "");
+        if (cleanSrc.includes("Student Shelter Green Logo.png")) {
+          cleanSrc = cleanSrc.replace("Student Shelter Green Logo.png", "logo.png");
+        }
+        img.src = isGitHubPages ? `${basePath}/${cleanSrc}` : (isInsidePages ? `../${cleanSrc}` : cleanSrc);
+      }
+      if (img.hasAttribute("onerror")) {
+        const fallbackPath = isGitHubPages ? `${basePath}/images/logo.png` : (isInsidePages ? "../images/logo.png" : "images/logo.png");
+        img.setAttribute("onerror", `this.onerror=null;this.src='${fallbackPath}';`);
+      }
+    });
+
+    // Adjust anchor links
+    container.querySelectorAll("a").forEach(link => {
+      const href = link.getAttribute("href");
+      if (href && !href.startsWith("#") && !href.startsWith("http") && !href.startsWith("mailto:") && !href.startsWith("tel:")) {
+        const cleanHref = href.replace(/^(\.\.\/|\.\/)+/, "");
+        link.setAttribute("href", isGitHubPages ? `${basePath}/${cleanHref}` : (isInsidePages ? `../${cleanHref}` : cleanHref));
+      }
+    });
+  }
 
   try {
     // Load Header
-    const headerResponse = await fetch(basePath + prefix + "includes/header.html");
+    const headerResponse = await fetch(`${fetchBase}includes/header.html`);
     if (headerResponse.ok) {
       const headerData = await headerResponse.text();
       const headerPlaceholder = document.getElementById("header-placeholder");
       
       if (headerPlaceholder) {
         headerPlaceholder.innerHTML = headerData;
-        
-        // Fix paths for pages folder AND GitHub Pages base path
-        headerPlaceholder.querySelectorAll("img").forEach(img => {
-          const src = img.getAttribute("src");
-          // Skip absolute URLs
-          if (src && !src.startsWith("http") && !src.startsWith("data:")) {
-             img.src = basePath + prefix + src;
-          }
-          if (img.hasAttribute("onerror")) {
-            img.setAttribute("onerror", `this.onerror=null;this.src='${basePath}${prefix}images/Student Shelter Green Logo.png';`);
-          }
-        });
-
-        headerPlaceholder.querySelectorAll("a").forEach(link => {
-          const href = link.getAttribute("href");
-          if (href && !href.startsWith("#") && !href.startsWith("http")) {
-            link.setAttribute("href", basePath + prefix + href);
-          }
-        });
+        adjustComponentPaths(headerPlaceholder);
 
         // Set Active Link
         const currentPath = window.location.pathname;
@@ -188,14 +201,16 @@ async function loadLayout() {
           link.classList.remove("active");
           const href = link.getAttribute("href");
           if (href) {
-            if (currentPath.endsWith(href) || (href.includes("index.html") && (currentPath.endsWith("/") || currentPath.endsWith("index.html")))) {
+            const isHome = (href.endsWith("index.html") || href === basePath || href === `${basePath}/`) &&
+              (currentPath.endsWith("/") || currentPath.endsWith("index.html") || currentPath === basePath || currentPath === `${basePath}/`);
+            if (isHome || (currentPath.endsWith(href) && !href.endsWith("index.html"))) {
               link.classList.add("active");
             }
           }
         });
         
         // Active Dropdowns
-        if (currentPath.includes("find-hostel") || currentPath.includes("boys-hostels") || currentPath.includes("girls-hostels")) {
+        if (currentPath.includes("find-hostel") || currentPath.includes("boys-hostels") || currentPath.includes("girls-hostels") || currentPath.includes("single-rooms") || currentPath.includes("shared-rooms") || currentPath.includes("book-hostel")) {
           const hostelsToggle = headerPlaceholder.querySelector(".nav-hostels");
           if (hostelsToggle) hostelsToggle.classList.add("active");
         }
@@ -209,31 +224,14 @@ async function loadLayout() {
     }
 
     // Load Footer
-    const footerResponse = await fetch(basePath + prefix + "includes/footer.html");
+    const footerResponse = await fetch(`${fetchBase}includes/footer.html`);
     if (footerResponse.ok) {
       const footerData = await footerResponse.text();
       const footerPlaceholder = document.getElementById("footer-placeholder");
       
       if (footerPlaceholder) {
         footerPlaceholder.innerHTML = footerData;
-        
-        // Fix paths for pages folder AND GitHub Pages base path
-        footerPlaceholder.querySelectorAll("img").forEach(img => {
-          const src = img.getAttribute("src");
-          if (src && !src.startsWith("http") && !src.startsWith("data:")) {
-             img.src = basePath + prefix + src;
-          }
-          if (img.hasAttribute("onerror")) {
-            img.setAttribute("onerror", `this.onerror=null;this.src='${basePath}${prefix}images/Student Shelter Green Logo.png';`);
-          }
-        });
-
-        footerPlaceholder.querySelectorAll("a").forEach(link => {
-          const href = link.getAttribute("href");
-          if (href && !href.startsWith("#") && !href.startsWith("http")) {
-            link.setAttribute("href", basePath + prefix + href);
-          }
-        });
+        adjustComponentPaths(footerPlaceholder);
       }
     }
   } catch (error) {
