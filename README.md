@@ -65,4 +65,4 @@ The exported session logs can be found in the `docs/ai-logs/` directory (organis
 
 
 ## AI Image
-I have used  ghatgpt and gemini for making my website images and logo.
+I have used  Chatgpt and gemini for making my website images and logo.
